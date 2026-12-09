@@ -1,0 +1,75 @@
+---
+- name: roboshop ec2-instance management
+  hosts: localhost
+  connection: local
+  # gather_facts: no
+  vars:
+    instances: [ "mongodb", "redis", "mysql", "rabbitmq", "catalogue", "cart", "shipping", "user", "frontend", "payment" ]
+    AMI: ami-0055977a6e828a4f4
+    DOMAIN: prudhvi.store
+  tasks:
+    - name: create a ec2 instance
+      amazon.aws.ec2_instance:
+        region: us-east-1
+        name: "roboshop-{{ item }}"
+        instance_type: t2.micro
+        image_id: "{{ AMI }}"
+        security_groups:
+          - "roboshop-{{ item }}"
+          - "Roboshop-common"
+      loop: "{{ instances }}"
+      register: ec2_output
+      when: action == "create"
+
+    # - name: print ec2_output
+    #   debug:
+    #     msg: "{{ ec2_output }}"   
+
+    # - name: create Route53 record
+    #   debug:
+    #     msg: "instanceName: {{ item.item }}, privateIP: {{ item.instances[0].private_ip_address }}"
+    #   loop: "{{ ec2_output.results }}"  
+  
+    - name: create Route53 record
+      amazon.aws.route53:
+        state: present
+        zone: "{{ DOMAIN }}"
+        record: "{{ item.item }}.{{ DOMAIN }}"
+        type: A
+        ttl: 300
+        value: "{{ item.instances[0].private_ip_address }}"
+        overwrite: true
+      loop: "{{ ec2_output.results }}"
+      when: action == "create"
+
+    - name: create route 53 record for frontend
+      amazon.aws.route53:
+        state: present
+        zone: "{{ DOMAIN }}"
+        record: "{{ DOMAIN }}"
+        type: A
+        ttl: 300
+        value: "{{ item.instances[0].public_ip_address }}"
+        overwrite: true
+      loop: "{{ ec2_output.results }}"
+      when: 
+      - item.item == "frontend"  
+      - action == "create"
+
+
+    - name: terminate the ec2 instance
+      amazon.aws.ec2_instance:
+        region: us-east-1
+        name: "roboshop-{{ item }}"
+        state: absent
+      loop: "{{ instances }}"
+      when: action == "terminate"
+
+    - name: delete route53 record
+      amazon.aws.route53:
+        state: absent
+        zone: "{{ DOMAIN }}"
+        record: "{{ item.item }}.{{ DOMAIN }}"
+        type: A
+      loop: "{{ ec2_output.results }}"
+      when: action == "terminate"  

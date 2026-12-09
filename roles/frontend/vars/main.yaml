@@ -1,0 +1,6 @@
+
+CATALOGUE_HOST: catalogue.prudhvi.store
+USER_HOST: user.prudhvi.store
+CART_HOST: cart.prudhvi.store
+SHIPPING_HOST: shipping.prudhvi.store
+PAYMENT_HOST: payment.prudhvi.store

@@ -1,0 +1,10 @@
+
+MONGODB_HOST: mongodb-{{ env }}.prudhvi.store
+REDIS_HOST: redis-{{ env }}.prudhvi.store
+MYSQL_HOST: mysql-{{ env }}.prudhvi.store
+RABBITMQ_HOST: rabbitmq-{{ env }}.prudhvi.store
+CATALOGUE_HOST: catalogue-{{ env }}.prudhvi.store
+USER_HOST: user-{{ env }}.prudhvi.store
+CART_HOST: cart-{{ env }}.prudhvi.store
+SHIPPING_HOST: shipping-{{ env }}.prudhvi.store
+PAYMENT_HOST: payment-{{ env }}.prudhvi.store
