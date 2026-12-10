@@ -14,4 +14,4 @@
       enabled: yes
       name: mysqld
   - name: setup root password
-    command: mysql_secure_installation --set-root-pass "{{ MYSQL_PASS }}"
+    command: mysql_secure_installation --set-root-pass "{{ mysql_root_password }}"
