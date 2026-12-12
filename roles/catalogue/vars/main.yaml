@@ -1,2 +1,2 @@
-MONGODB_HOST: mongodb.prudhvi.store
+MONGODB_HOST: mongodb-{{ env }}.prudhvi.store
 app_version: v3
